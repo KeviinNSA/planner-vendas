@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8d7e8">
+    <meta name="description" content="Planner de Vendas - Registre suas vendas facilmente">
+    <title>Planner de Vendas</title>
+    <base href="/planner-vendas/">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23f8d7e8' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='%23d4949f' text-anchor='middle' dominant-baseline='middle'>V</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8d7e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-style: italic;
+            color: #8b5a6b;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #f0f0f0;
+            color: #666;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #f8d7e8;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(248, 215, 232, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 25px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-label {
+            background: #f8d7e8;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-bottom: 2px solid #f8d7e8;
+            font-size: 14px;
+            font-family: inherit;
+            background: #fafafa;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            background: #fff;
+            border-bottom-color: #d4949f;
+            box-shadow: 0 2px 8px rgba(248, 215, 232, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f8d7e8, #f0c4d4);
+            color: white;
+            box-shadow: 0 4px 12px rgba(248, 215, 232, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 6px rgba(248, 215, 232, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+            flex: 0.5;
+        }
+
+        .sales-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sale-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .sale-card-header {
+            background: #f8d7e8;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sale-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sale-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .sale-item:last-child {
+            border-bottom: none;
+        }
+
+        .sale-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .sale-value {
+            color: #666;
+            text-align: right;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .sale-value.highlight {
+            color: #d4949f;
+            font-weight: 700;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:active {
+            transform: scale(0.9);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #d4949f;
+        }
+
+        .export-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #f8d7e8, #f0c4d4);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:active {
+            transform: scale(0.98);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 14px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #3d2a33 0%, #4a3540 100%);
+                color: #e0e0e0;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                background: #2a1f26;
+                color: #e0e0e0;
+            }
+
+            .form-group input:focus,
+            .form-group textarea:focus {
+                background: #3a2f36;
+            }
+
+            .form-section,
+            .sale-card,
+            .stat-card {
+                background: #2a1f26;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            }
+
+            .sale-item {
+                border-bottom-color: #3a2f36;
+            }
+
+            .sale-label,
+            .form-group label {
+                color: #e0e0e0;
+            }
+
+            .sale-value {
+                color: #b0b0b0;
+            }
+
+            .tab-btn {
+                background: #3a2f36;
+                color: #b0b0b0;
+            }
+
+            .tab-btn.active {
+                background: #f8d7e8;
+                color: #2a1f26;
+            }
+
+            .btn-secondary {
+                background: #3a2f36;
+                color: #e0e0e0;
+            }
+
+            .empty-state {
+                color: #666;
+            }
+
+            .stat-label {
+                color: #888;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Planner de vendas</h1>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('form')">Novo Registro</button>
+            <button class="tab-btn" onclick="switchTab('list')">Histórico</button>
+            <button class="tab-btn" onclick="switchTab('stats')">Estatísticas</button>
+        </div>
+
+        <!-- TAB: FORM -->
+        <div id="form" class="tab-content active">
+            <div id="successMessage"></div>
+            
+            <div class="form-section">
+                <label class="form-label">Cliente</label>
+                <div class="form-group">
+                    <input type="text" id="cliente" placeholder="Nome do cliente" maxlength="100">
+                </div>
+
+                <label class="form-label">Pedido</label>
+                <div class="form-group">
+                    <textarea id="pedido" placeholder="Descrição do pedido (linha 1)" rows="2" maxlength="500"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data</label>
+                        <input type="date" id="data">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantidade</label>
+                        <input type="number" id="quantidade" placeholder="1" min="1" value="1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Valor</label>
+                    <input type="number" id="valor" placeholder="0,00" step="0.01" min="0">
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn btn-primary" onclick="addSale()">Registrar Venda</button>
+                    <button class="btn btn-secondary" onclick="clearForm()">Limpar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: LIST -->
+        <div id="list" class="tab-content">
+            <div id="salesList" class="sales-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>Nenhuma venda registrada ainda</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: STATS -->
+        <div id="stats" class="tab-content">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-label">Total de Vendas</div>
+                    <div class="stat-value" id="totalSales">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Valor Total</div>
+                    <div class="stat-value" id="totalValue">KZ 0,00</div>
+                </div>
+            </div>
+
+            <button class="export-btn" onclick="exportToCSV()">📥 Exportar para CSV</button>
+            <button class="export-btn" onclick="exportToJSON()">📥 Exportar para JSON</button>
+            <button class="export-btn" onclick="clearAllData()">🗑️ Limpar Todos os Dados</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            }
+            loadSales();
+            setTodayDate();
+        });
+
+        // Set today's date as default
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('data').value = today;
+        }
+
+        // Switch between tabs
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Update stats when switching to stats tab
+            if (tabName === 'stats') {
+                updateStats();
+            }
+            // Update list when switching to list tab
+            if (tabName === 'list') {
+                renderSales();
+            }
+        }
+
+        // Add new sale
+        function addSale() {
+            const cliente = document.getElementById('cliente').value.trim();
+            const pedido = document.getElementById('pedido').value.trim();
+            const data = document.getElementById('data').value;
+            const quantidade = parseInt(document.getElementById('quantidade').value);
+            const valor = parseFloat(document.getElementById('valor').value);
+
+            if (!cliente || !pedido || !data || !quantidade || quantidade <= 0 || !valor || valor <= 0) {
+                alert('Por favor, preencha todos os campos com valores válidos');
+                return;
+            }
+
+            const sales = JSON.parse(localStorage.getItem('sales')) || [];
+            const newSale = {
+                id: Date.now(),
+                cliente,
+                pedido,
+                data,
+                quantidade,
+                valor: parseFloat(valor.toFixed(2))
+            };
+
+            sales.push(newSale);
+            localStorage.setItem('sales', JSON.stringify(sales));
+
+            // Show success message
+            showSuccessMessage('Venda registrada com sucesso!');
+            clearForm();
+            loadSales();
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            const messageDiv = document.getElementById('successMessage');
+            messageDiv.innerHTML = `<div class="success-message">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('cliente').value = '';
+            document.getElementById('pedido').value = '';
+            document.getElementById('valor').value = '';
+            document.getElementById('quantidade').value = '1';
+            setTodayDate();
+            document.getElementById('cliente').focus();
+        }
+
+        // Load sales from localStorage
+        function loadSales() {
+            const sales = JSON.parse(localStorage.getItem('sales')) || [];
+            return sales;
+        }
+
+        // Render sales list
+        function renderSales() {
+            const sales = loadSales();
+            const salesList = document.getElementById('salesList');
+
+            if (sales.length === 0) {
+                salesList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>Nenhuma venda registrada ainda</p>
+                    </div>
+                `;
+                return;
+            }
+
+            salesList.innerHTML = sales.reverse().map(sale => `
+                <div class="sale-card">
+                    <button class="delete-btn" onclick="deleteSale(${sale.id})">×</button>
+                    <div class="sale-card-header">CLIENTE: ${escapeHtml(sale.cliente)}</div>
+                    <div class="sale-card-content">
+                        <div class="sale-item">
+                            <span class="sale-label">Pedido:</span>
+                            <span class="sale-value">${escapeHtml(sale.pedido)}</span>
+                        </div>
+                        <div class="sale-item">
+                            <span class="sale-label">Quantidade:</span>
+                            <span class="sale-value">${sale.quantidade}</span>
+                        </div>
+                        <div class="sale-item">
+                            <span class="sale-label">Data:</span>
+                            <span class="sale-value">${formatDate(sale.data)}</span>
+                        </div>
+                        <div class="sale-item">
+                            <span class="sale-label">Valor:</span>
+                            <span class="sale-value highlight">KZ ${formatValue(sale.valor)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Delete sale
+        function deleteSale(id) {
+            if (confirm('Tem certeza que deseja deletar esta venda?')) {
+                let sales = loadSales();
+                sales = sales.filter(sale => sale.id !== id);
+                localStorage.setItem('sales', JSON.stringify(sales));
+                renderSales();
+                updateStats();
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const sales = loadSales();
+            const totalSales = sales.length;
+            const totalValue = sales.reduce((sum, sale) => sum + sale.valor, 0);
+
+            document.getElementById('totalSales').textContent = totalSales;
+            document.getElementById('totalValue').textContent = `KZ ${formatValue(totalValue)}`;
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            const sales = loadSales();
+            if (sales.length === 0) {
+                alert('Nenhuma venda para exportar');
+                return;
+            }
+
+            let csv = 'Cliente,Pedido,Quantidade,Data,Valor\n';
+            sales.forEach(sale => {
+                csv += `"${sale.cliente}","${sale.pedido}","${sale.quantidade}","${formatDate(sale.data)}","KZ ${formatValue(sale.valor)}"\n`;
+            });
+
+            downloadFile(csv, 'vendas.csv', 'text/csv');
+        }
+
+        // Export to JSON
+        function exportToJSON() {
+            const sales = loadSales();
+            if (sales.length === 0) {
+                alert('Nenhuma venda para exportar');
+                return;
+            }
+
+            const json = JSON.stringify(sales, null, 2);
+            downloadFile(json, 'vendas.json', 'application/json');
+        }
+
+        // Download file
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            showSuccessMessage(`Arquivo "${filename}" exportado com sucesso!`);
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('⚠️ Tem certeza que deseja deletar TODOS os dados? Esta ação não pode ser desfeita!')) {
+                localStorage.removeItem('sales');
+                renderSales();
+                updateStats();
+                showSuccessMessage('Todos os dados foram deletados');
+            }
+        }
+
+        // Helper functions
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        function formatValue(value) {
+            return value.toFixed(2).replace('.', ',');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
